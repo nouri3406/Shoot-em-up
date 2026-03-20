@@ -2,12 +2,29 @@
 eclipse.project.name = appName + '-core'
 
 dependencies {
-  api "com.badlogicgames.gdx:gdx-ai:$aiVersion"
-  api "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
-  api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
-  api "com.badlogicgames.gdx:gdx:$gdxVersion"
+  compile "com.badlogicgames.gdx:gdx-ai:$aiVersion"
+  compile "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
+  compile "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+  compile "com.badlogicgames.gdx:gdx:$gdxVersion"
 
   if(enableGraalNative == 'true') {
-    implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
+    compile "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
+}
+
+javadoc {
+    source = sourceSets.main.allJava
+    classpath = configurations.compile
+    options {
+        locale    = 'fr'
+        encoding  = 'UTF-8'
+        charSet   = 'UTF-8'
+        windowTitle = 'SpaceShoot — Documentation'
+        docTitle    = '<h1>SpaceShoot</h1>'
+        memberLevel = JavadocMemberLevel.PROTECTED
+        failOnError = false
+        // Ignore warnings, only fail on real errors — except the bad </p> tag
+        addStringOption('Xdoclint:none', '-quiet')
+    }
+    destinationDir = file("${buildDir}/docs/javadoc")
 }

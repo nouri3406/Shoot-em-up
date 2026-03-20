@@ -12,6 +12,14 @@ buildscript {
   }
 }
 
+// Define project version and dependencies
+ext.projectVersion = '1.0'
+ext.gdxVersion = '1.12.0'
+ext.aiVersion = '1.8.2'
+ext.graalHelperVersion = '0.0.8'
+ext.gwtPluginVersion = '2.8.1'
+ext.enableGraalNative = 'false'
+
 allprojects {
   apply plugin: 'eclipse'
   apply plugin: 'idea'
@@ -26,13 +34,13 @@ allprojects {
 }
 
 configure(subprojects) {
-  apply plugin: 'java-library'
-  java.sourceCompatibility = 8
+  apply plugin: 'java'
+  sourceCompatibility = 8
 
   // From https://lyze.dev/2021/04/29/libGDX-Internal-Assets-List/
   // The article can be helpful when using assets.txt in your project.
-  tasks.register('generateAssetList') {
-    inputs.dir("${project.rootDir}/assets/")
+  task generateAssetList {
+    doLast {
     // projectFolder/assets
     File assetsFolder = new File("${project.rootDir}/assets/")
     // projectFolder/assets/assets.txt
@@ -43,14 +51,15 @@ configure(subprojects) {
     // iterate through all files inside that folder
     // convert it to a relative path
     // and append it to the file assets.txt
-    fileTree(assetsFolder).collect { assetsFolder.relativePath(it) }.sort().each {
+    fileTree(assetsFolder).collect { it.path.substring(assetsFolder.path.length() + 1) }.sort().each {
       assetsFile.append(it + "\n")
+    }
     }
   }
   processResources.dependsOn 'generateAssetList'
 
   compileJava {
-    options.incremental = true
+    // options.incremental = true
   }
 }
 
